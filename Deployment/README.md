@@ -1,10 +1,12 @@
 # Model Optimize and Deployment
 
-While a model is well trained, the next progress is to use it in practical scenarios. Your model not only able to run on your own machine but also able to run cross different platforms by convert it to `ONNX` format.
+Once a model is well trained, the next step is to use it in practical scenarios. The model should not only run on your own machine but should also serve predictions efficiently through model compression and deployment with a suitable inference engine. This helps reduce latency, manage memory and save resources.
 
-## Save checkpoints during traning
+## Save Model
 
-Training is a time consuming progress, you won't want to get from the start everytime you want to modify code or encounter an issue. We could use pytorch save methods to store model states and training parameters in order to resume them at any point.
+### Save checkpoints during training
+
+Training can be time-consuming, and an interruption or code change should not require starting over from the beginning. PyTorch provides methods for saving the model's state together with the optimizer, scheduler, epoch, loss, and random-number states. This checkpoint contains everything needed to resume training from a specific point.
 
 ```python
 def save_checkpoint(epoch, model, optimizer, scheduler, loss, path):
@@ -21,13 +23,18 @@ def save_checkpoint(epoch, model, optimizer, scheduler, loss, path):
     torch.save(checkpoint, path)
 ```
 
-## Save Model
+### Save the model after training
 
-After training finished, we could save all the parameters to disk. Certainly reload them is trivial.
+After training is complete, you can save the learned parameters to disk. A `state_dict` contains the model's weights and other learnable parameters. Before loading it, you must create the same model architecture and then call `load_state_dict()`.
 
 ```python
+# Save the trained model parameters.
 torch.save(model.state_dict(), "my_model.pt")
+
+# Recreate the model with the same architecture, then load its parameters.
+model = MyModel()
 model.load_state_dict(torch.load("my_model.pt", weights_only=True))
+model.eval()
 ```
 
 ## Lightning and MLFlow tool
