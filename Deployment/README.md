@@ -100,14 +100,20 @@ The core idea is dropout or cut off the tiny weights or neurons that influence p
 
 #### Quantization
 
-While precision of paramters is important during training because of gradient calculations and updates, they're not necessary in inference period. We can lower them before deployed to production. This could help in speed, memory and efficiency.
+Lower precision is important for training because of gradients and parameter updates, but is not always necessary for inference. Quantization reduces model memory and can improve inference speed and efficiency.
 
 * PTQ (Post Training Quantization)
-    * AWQ (Activation-aware Weighted Quantization)
+    * AWQ (Activation-aware Weight Quantization)
     * GPTQ
 * QAT (Quantization Aware Training)
 
-The main difference between PTQ and QAT is whether influence backward calculation. In PTQ quantized modules mainly observe and make statistic for later optimization, but in QAT the modules influence the inputs and outputs, also backward calculation, that makes model more robust to lower precision mode.
+**PTQ** is applied after training and is fast and simple. **QAT** simulates low precision during retraining or fine-tuning, and can preserve more accuracy but requires substantially more data and compute.
+
+**AWQ** uses calibration data to find activation-important weight channels and protects them while quantizing the rest. It works well for low-bit LLMs because a small number of channels can strongly affect outputs.
+
+**GPTQ** quantizes weights layer by layer and adjusts remaining weights to compensate for quantization error. It is a popular method for weight-only low-bit quantization.
+
+Both methods use PTQ: they quantize a trained model without retraining, typically using a small calibration dataset.
 
 ## Deployment with Inference Engine
 
@@ -151,5 +157,23 @@ vLLM is a popular open-source LLM inference engine designed for high-throughput 
 * **OpenAI-compatible API**: It provides familiar chat-completion and text-generation interfaces, making it easier to integrate and switch from hosted services.
 * **Production observability**: vLLM exposes metrics for latency, throughput, memory use, cache utilization and request activity, helping operators tune and monitor deployments.
 
+[llm-compressor](https://github.com/vllm-project/llm-compressor) is the production quantization toolkit from the vLLM project. It takes a trained model and reduces precision in a single pass, no retraining required.
+
+```python
+recipe = GPTQModifier(
+    scheme="W4A16",
+    targets="Linear",
+    ignore=["lm_head"],
+)
+
+oneshot(
+    model="model-name",           # HuggingFace model ID
+    dataset="dataset-name",       # Calibration dataset
+    recipe=recipe,                # Quantization configuration
+    output_dir="./output",        # Where to save
+    num_calibration_samples=256,  # Samples for calibration
+    max_seq_length=4096,          # Sequence length
+)
+```
 
 
