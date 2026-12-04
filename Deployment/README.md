@@ -117,11 +117,28 @@ An inference engine is optimized software that runs a trained model to make pred
 
 Use an inference engine to reduce latency and memory use, scale requests reliably, and deploy models across different hardware and platforms. It also provides useful production features such as batching, quantization, acceleration, monitoring, and version management.
 
-**Typical inference engines**
+**Popular inference and serving tools**
 
-* **vLLM**: An open-source engine for high-throughput LLM serving, with continuous batching, PagedAttention and prefix caching.
-* **TensorRT-LLM**: NVIDIA runtimes for optimizing and accelerating models, including large language models, on NVIDIA GPUs.
-* **ONNX Runtime**: A cross-platform runtime for running ONNX models efficiently across CPUs, GPUs, and specialized accelerators.
+These tools overlap but they do not all operate at the same layer. Some execute models directly, others package a runtime behind a convenient local workflow or manage production serving across models and hardware.
+
+| Tool | Main strengths | Typical fit and relationship to other tools |
+|---|---|---|
+| **llama.cpp** | Runs quantized GGUF language models with a small footprint; supports CPU inference and several GPU backends. | A good choice for local, edge, or resource-constrained inference. It is a runtime, not a model-hosting service by itself. |
+| **Ollama** | Simple model download, configuration, and local API workflow. | Good for trying models and building local applications. It is a packaging and serving layer, rather than a single inference kernel; it commonly uses llama.cpp-based runners for GGUF models. |
+| **vLLM** | High-throughput GPU serving with continuous batching, PagedAttention, and prefix caching. | Suited to concurrent production LLM requests. It is a serving engine, and can expose an API that applications use directly. |
+| **SGLang** | High-throughput LLM serving with request scheduling and optimizations for structured or multi-step generation. | Another production GPU serving option, comparable in role to vLLM; evaluate both with your models and workload. |
+| **Hugging Face TGI** | Serves supported text-generation models with production features such as batching and streaming. | A ready-made serving option for supported Hugging Face models; like vLLM and SGLang, it is aimed more at hosted inference than desktop use. |
+| **TensorRT-LLM** | NVIDIA-focused model optimization and inference, with performance features for supported NVIDIA hardware. | A strong option when targeting NVIDIA GPUs and willing to use its model preparation and deployment workflow. |
+| **ONNX Runtime** | Executes ONNX models across CPU, GPU, and other supported execution providers. | Useful for portable deployment of exported models, including non-LLM workloads; it is not tied to the GGUF format or an LLM-specific serving workflow. |
+| **NVIDIA Triton Inference Server** | Hosts and manages inference models behind serving interfaces, with batching and deployment features. | A serving platform rather than one model execution engine: it can serve models through supported backends, such as TensorRT or ONNX Runtime. |
+| **Hugging Face Transformers** | Broad model and hardware ecosystem with a straightforward model-loading and generation API. | Convenient for experimentation and custom applications; for high-concurrency production serving, it is often paired with a serving engine such as vLLM or TGI. |
+
+**How they fit together**
+
+* **Runtime vs. serving platform**: llama.cpp, ONNX Runtime, and TensorRT-LLM execute model workloads. vLLM and SGLang combine optimized execution with LLM request serving. Triton manages serving and can use supported runtimes as backends.
+* **Convenience layer vs. runtime**: Ollama simplifies obtaining, configuring, and serving models locally. It should not be treated as interchangeable with a particular runtime; the runner depends on the model and supported backend.
+* **Model format matters**: GGUF is commonly used with llama.cpp and compatible tools; ONNX Runtime runs ONNX exports. vLLM, SGLang, and TensorRT-LLM each support particular model architectures and weight formats, so check compatibility before choosing.
+* **Choose for the workload**: use Ollama for a simple local workflow, llama.cpp for lightweight and quantized local inference, vLLM or SGLang for concurrent GPU serving, TensorRT-LLM for NVIDIA-focused optimization, and ONNX Runtime for portable ONNX deployment. Triton is useful when you need a common serving layer for multiple models or backends.
 
 **More about vLLM**
 
