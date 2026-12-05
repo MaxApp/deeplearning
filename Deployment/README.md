@@ -146,7 +146,7 @@ These tools overlap but they do not all operate at the same layer. Some execute 
 * **Model format matters**: GGUF is commonly used with llama.cpp and compatible tools; ONNX Runtime runs ONNX exports. vLLM, SGLang, and TensorRT-LLM each support particular model architectures and weight formats, so check compatibility before choosing.
 * **Choose for the workload**: use Ollama for a simple local workflow, llama.cpp for lightweight and quantized local inference, vLLM or SGLang for concurrent GPU serving, TensorRT-LLM for NVIDIA-focused optimization, and ONNX Runtime for portable ONNX deployment. Triton is useful when you need a common serving layer for multiple models or backends.
 
-**More about vLLM**
+### More about vLLM
 
 vLLM is a popular open-source LLM inference engine designed for high-throughput serving and efficient GPU memory use. It is especially useful when an application needs to handle many concurrent requests while keeping latency and infrastructure costs under control.
 
@@ -175,5 +175,10 @@ oneshot(
     max_seq_length=4096,          # Sequence length
 )
 ```
+
+[GuideLLM](https://github.com/neuralmagic/guidellm) is a benchmarking tool from the vLLM project for evaluating inference performance. It sends requests at controlled rates and records per-request timing.
+
+[lm_eval](https://github.com/EleutherAI/lm-evaluation-harness) measures **task performance**: how well a model answers on standardized academic benchmarks.
+
 
 
