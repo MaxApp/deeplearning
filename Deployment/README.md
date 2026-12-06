@@ -102,6 +102,20 @@ The core idea is dropout or cut off the tiny weights or neurons that influence p
 
 Lower precision is important for training because of gradients and parameter updates, but is not always necessary for inference. Quantization reduces model memory and can improve inference speed and efficiency.
 
+**Quantization maps floating-point values to integer levels.** Directly rounding to integers loses fractional information and may exceed the target range. Practical quantization scales values, rounds and clips them, then approximately recovers them:
+
+```text
+q = clip(round(x / scale) + zero_point)
+x_approx = scale * (q - zero_point)
+```
+
+Two common schemes differ in their `zero_point`:
+
+* **Symmetric** uses `zero_point = 0` and a shared scale around zero; it's often effective for centered weights.
+* **Asymmetric** uses a nonzero `zero_point` to cover the data range; it can better represent shifted values, such as activations.
+
+Quantization can be applied after training or incorporated during fine-tuning:
+
 * PTQ (Post Training Quantization)
     * AWQ (Activation-aware Weight Quantization)
     * GPTQ
