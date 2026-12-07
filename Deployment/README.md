@@ -91,16 +91,27 @@ prediction = outputs[0]
 
 Optimize your model to use less space, less memory and run faster. There're two kinds of methods. `Pruning` and `Quantization`.
 
-#### Pruning
+### Pruning
 
 * Unstructured pruning
 * Structured pruning
 
 The core idea is dropout or cut off the tiny weights or neurons that influence prediction little to shrink the model.
 
-#### Quantization
+### Quantization
 
 Lower precision is important for training because of gradients and parameter updates, but is not always necessary for inference. Quantization reduces model memory and can improve inference speed and efficiency.
+
+For floating-point formats, a value is typically encoded as **sign × significand × 2^exponent**. The sign bit indicates positive or negative, the exponent stores the scale and the fraction stores the significant digits. More exponent bits provide a wider dynamic range, while more fraction bits provide greater precision.
+
+| Numeric type | Advantages / usage | Notes |
+| --- | --- | --- |
+| FP32 | General-purpose training and high-precision computation. | 8 exponent bits, 23 fraction bits. |
+| FP16 | Faster, memory-efficient training and inference on supported hardware. | 5 exponent bits, 10 fraction bits. |
+| BF16 | Training with a range close to FP32 and reduced memory use. | 8 exponent bits, 7 fraction bits. |
+| INT8 | Compact, efficient inference through quantization. | Integer format; no exponent or fraction. |
+
+For integer types, there is no separate floating-point sign/exponent/fraction partition: signed integers are commonly stored in two's-complement form. In quantized models, integer values are typically interpreted using a scale and, for asymmetric quantization, a zero point.
 
 **Quantization maps floating-point values to integer levels.** Directly rounding to integers loses fractional information and may exceed the target range. Practical quantization scales values, rounds and clips them, then approximately recovers them:
 
