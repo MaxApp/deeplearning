@@ -125,20 +125,17 @@ Two common schemes differ in their `zero_point`:
 * **Symmetric** uses `zero_point = 0` and a shared scale around zero; it's often effective for centered weights.
 * **Asymmetric** uses a nonzero `zero_point` to cover the data range; it can better represent shifted values, such as activations.
 
-Quantization can be applied after training or incorporated during fine-tuning:
+Quantization methods use different workflows, they are not interchangeable:
 
-* PTQ (Post Training Quantization)
-    * AWQ (Activation-aware Weight Quantization)
-    * GPTQ
-* QAT (Quantization Aware Training)
+* **Post-training quantization (PTQ)** quantizes a trained model without retraining. Some PTQ methods need representative calibration inputs to estimate activation ranges or other statistics; weight-only methods may instead derive scales from weights.
+    * **AWQ (Activation-aware Weight Quantization)** uses activation statistics from calibration inputs to identify important weight channels and protect them during low-bit weight quantization.
+    * **GPTQ** quantizes weights layer by layer and uses approximate second-order information to reduce quantization error. Implementations typically use calibration inputs to estimate that information.
+    * **SmoothQuant** shifts part of the quantization difficulty from activations to weights using scaling, enabling weight-and-activation quantization such as INT8. Calibration inputs are generally used to select the scaling factors.
+    * **QuIP (Quantization with Incoherence Processing)** uses Hessian-aware weight quantization and incoherence processing for low-bit models. Its usual workflow uses calibration data to estimate the Hessian.
+* **Quantization-aware training (QAT)** simulates quantization during training or fine-tuning so the model can adapt to low-precision values. It requires training data and additional compute; it does not necessarily require a separate PTQ-style calibration set.
+* **QLoRA** is a parameter-efficient fine-tuning approach, not simply another PTQ algorithm: it loads a frozen base model in low-bit form (commonly 4-bit) and trains LoRA adapters. It needs task fine-tuning data, but not a separate calibration set in the usual PTQ sense.
 
-**PTQ** is applied after training and is fast and simple. **QAT** simulates low precision during retraining or fine-tuning, and can preserve more accuracy but requires substantially more data and compute.
-
-**AWQ** uses calibration data to find activation-important weight channels and protects them while quantizing the rest. It works well for low-bit LLMs because a small number of channels can strongly affect outputs.
-
-**GPTQ** quantizes weights layer by layer and adjusts remaining weights to compensate for quantization error. It is a popular method for weight-only low-bit quantization.
-
-Both methods use PTQ: they quantize a trained model without retraining, typically using a small calibration dataset.
+Most of these methods were developed or are commonly used for language models, and support depends on the model architecture, quantization format, tooling, and inference backend. They should not be assumed to work unchanged for vision, audio, or multimodal models.
 
 ## Deployment with Inference Engine
 
