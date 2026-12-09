@@ -125,6 +125,14 @@ Two common schemes differ in their `zero_point`:
 * **Symmetric** uses `zero_point = 0` and a shared scale around zero; it's often effective for centered weights.
 * **Asymmetric** uses a nonzero `zero_point` to cover the data range; it can better represent shifted values, such as activations.
 
+Quantization **granularity** determines how many values share a scale and zero point:
+
+* **Per-tensor:** one pair for the whole tensor; simplest, but less adaptable to varying value ranges.
+* **Per-channel:** one pair per channel; often used for weights to better fit each channel's range.
+* **Per-group:** one pair per group of values; balances range fit and metadata, with group size and layout depending on the format and backend.
+
+Finer granularity can reduce quantization error but adds metadata and may affect inference support or efficiency.
+
 Quantization methods use different workflows, they are not interchangeable:
 
 * **Post-training quantization (PTQ)** quantizes a trained model without retraining. Some PTQ methods need representative calibration inputs to estimate activation ranges or other statistics; weight-only methods may instead derive scales from weights.
