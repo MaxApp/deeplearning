@@ -145,6 +145,28 @@ Quantization methods use different workflows, they are not interchangeable:
 
 Most of these methods were developed or are commonly used for language models, and support depends on the model architecture, quantization format, tooling, and inference backend. They should not be assumed to work unchanged for vision, audio, or multimodal models.
 
+### Load quantized weights without a full-precision copy
+
+Constructing a model normally allocates its parameters before loading the checkpoint. For a large model, this can temporarily require memory for both the initialized model and the checkpoint weights. Prefer a loader that streams weights and creates them in the target quantized format, rather than loading a full-precision model first and quantizing it afterward.
+
+For a supported Hugging Face model, for example, configure quantization when loading:
+
+```python
+from transformers import AutoModelForCausalLM, BitsAndBytesConfig
+
+quantization_config = BitsAndBytesConfig(load_in_4bit=True)
+model = AutoModelForCausalLM.from_pretrained(
+    "model-name",
+    quantization_config=quantization_config,
+    device_map="auto",
+    low_cpu_mem_usage=True,
+)
+```
+
+This avoids first creating a separate, fully materialized full-precision model in host memory. The loader still needs access to the source checkpoint and exact behavior depends on the model, quantization format and supported hardware.
+
+For custom PyTorch models, `with torch.device("meta"):` can create a model skeleton without allocating parameter storage. A meta-device model cannot be used directly for inference or loaded with the default copy-based `load_state_dict()` workflow; use a compatible materializing loader (for example, `load_state_dict(..., assign=True)` when appropriate, or Accelerate's checkpoint dispatch APIs). Meta initialization only saves allocation during construction—it does not quantize weights by itself. Use a quantization-aware loader or load an already quantized checkpoint.
+
 ## Deployment with Inference Engine
 
 **What is inference engine?**
