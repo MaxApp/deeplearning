@@ -167,6 +167,14 @@ This avoids first creating a separate, fully materialized full-precision model i
 
 For custom PyTorch models, `with torch.device("meta"):` can create a model skeleton without allocating parameter storage. A meta-device model cannot be used directly for inference or loaded with the default copy-based `load_state_dict()` workflow; use a compatible materializing loader (for example, `load_state_dict(..., assign=True)` when appropriate, or Accelerate's checkpoint dispatch APIs). Meta initialization only saves allocation during construction—it does not quantize weights by itself. Use a quantization-aware loader or load an already quantized checkpoint.
 
+### weights packing
+
+Weight packing stores multiple low-bit values in a wider integer container instead of assigning a full-byte storage unit to each weight. For example, two 4-bit weights can share one byte, while four 2-bit weights can share the same byte.
+
+Packed weights are typically grouped with quantization metadata such as scales and zero points. They must be unpacked or interpreted by a low-bit-aware kernel during inference. Such kernels can run directly on packed representations on supported hardware, or dequantize values as needed.
+
+Packing reduces checkpoint and memory-transfer size, but the actual savings are smaller than the nominal bit-width reduction because metadata and padding can consume additional space. It also adds packing, unpacking, and kernel-execution overhead, so throughput and accuracy should be benchmarked on the target model and device.
+
 ## Deployment with Inference Engine
 
 **What is inference engine?**
